@@ -73,9 +73,16 @@ a{color:inherit}
 .fam figcaption{font-size:15px;color:var(--soft);margin-top:8px}
 @media(max-width:700px){.fam{grid-template-columns:minmax(0,1fr)}}
 
-.soon{background:var(--pink);border-radius:20px;padding:24px}
-.soon h3{color:var(--blue)}
-.soon p{margin:0}
+form{display:grid;gap:14px;background:var(--pink);border-radius:20px;padding:24px}
+label{font-weight:700;font-size:15px;display:block;margin-bottom:4px}
+label .opt{font-weight:400;color:var(--soft)}
+input,select,textarea{width:100%;font:16px Nunito,sans-serif;padding:12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);min-height:48px}
+textarea{resize:vertical}
+button.send{font:700 16px Nunito,sans-serif;min-height:48px;border-radius:999px;border:0;background:var(--blue);color:#fff;padding:0 24px;cursor:pointer;justify-self:start}
+button.send:disabled{opacity:.6;cursor:default}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--bolt);outline-offset:3px;box-shadow:0 0 0 6px var(--blue)}
+#msg{font-size:15px;margin:0;min-height:1.5em}
+#msg.ok{font-weight:700;color:var(--blue)}
 </style>
 </head>
 <body>
@@ -204,14 +211,21 @@ a{color:inherit}
  <div class="wrap touch">
   <div>
    <h2>Get in touch</h2>
-   <p>We'd love to hear from families, hospital teams and makers. Soon you'll be able to leave your email here to hear when the first boxes launch, or to tell us how you'd like to help.</p>
+   <p>Leave your email to hear when the first boxes launch, or tell us how you'd like to help. We read every note.</p>
    <ul class="who">
     <li><b>Families</b>Be first to hear when boxes are ready.</li>
     <li><b>Child life teams</b>Tell us what your patients need most, and how you'd like boxes to arrive.</li>
     <li><b>Makers of kids' products</b>If your items are already tested and certified for children, we'd love to talk.</li>
    </ul>
   </div>
-  <div class="soon" role="note"><h3>Sign-up opens soon</h3><p>We're setting up a short form here for your name, email and how you'd like to be involved. Please check back soon.</p></div>
+  <form id="f" action="https://docs.google.com/forms/d/e/1FAIpQLSfQUfFPMAUyW66u5Itbi4C30gjDVCsP3aWh1wiPaGmPI2b6jg/formResponse" method="post" novalidate>
+   <div><label for="nm">Your name</label><input id="nm" name="entry.453238577" autocomplete="name"></div>
+   <div><label for="em">Email</label><input id="em" name="entry.322134717" type="email" autocomplete="email" required></div>
+   <div><label for="rl">I'm reaching out as</label><select id="rl" name="entry.1437659099"><option>A parent or caregiver</option><option>Part of a child life team</option><option>A maker of kids' products</option><option>Someone who wants to help</option></select></div>
+   <div><label for="nt">Anything you'd like us to know? <span class="opt">(optional)</span></label><textarea id="nt" name="entry.1689639713" rows="3"></textarea></div>
+   <button class="send" type="submit">Send</button>
+   <p id="msg" role="status" aria-live="polite"></p>
+  </form>
  </div>
 </section>
 </main>
@@ -223,5 +237,22 @@ a{color:inherit}
  </div>
 </footer>
 <script src="/shared.js"></script>
+<script>
+(function(){
+  var f=document.getElementById('f');if(!f)return;
+  var m=document.getElementById('msg'),em=document.getElementById('em'),b=f.querySelector('button');
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    m.className='';
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim())){m.textContent='Please enter your email address.';em.focus();return;}
+    b.disabled=true;m.textContent='Sending...';
+    fetch(f.action,{method:'POST',mode:'no-cors',body:new URLSearchParams(new FormData(f))})
+      .then(function(){f.reset();m.className='ok';m.textContent="Thank you! We got your note and we'll be in touch.";})
+      .catch(function(){m.textContent='That did not go through. Please check your connection and try again.';})
+      .then(function(){b.disabled=false;});
+  });
+})();
+</script>
+
 </body>
 </html>
